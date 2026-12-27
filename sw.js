@@ -1,11 +1,11 @@
 const prefix='snow-'+new URL(self.registration.scope).pathname+'-';
-const cacheId=prefix+'my5gs3oa';
+const cacheId=prefix+'my5hykmt';
 const required=['index.html','manifest.webmanifest','apple-touch-icon.png','sample.mp3'];
 const local=file=>new URL(file,self.registration.scope).href;
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(cacheId);
-    await cache.addAll(required.map(file=>new Request(local(file)+(file==='index.html'?'?v=my5gs3oa':''),{cache:file==='index.html'?'reload':'default'})));
+    await cache.addAll(required.map(file=>new Request(local(file)+(file==='index.html'?'?v=my5hykmt':''),{cache:file==='index.html'?'reload':'default'})));
     await self.skipWaiting();
   })());
 });

@@ -28,8 +28,8 @@ button svg{width:21px;height:21px;flex:none}
 svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.75}
 [hidden],.gift .editor{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#stage,#scene,#drop{position:fixed;inset:0;width:100%;height:100%;user-select:none}
-#stage{touch-action:manipulation}
+#stage,#scene,#drop{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+#stage{position:fixed;touch-action:manipulation}
 #scene{display:block}
 .chrome{transition:opacity .65s}
 header{position:absolute;left:max(var(--inset),env(safe-area-inset-left));right:max(var(--inset),env(safe-area-inset-right));top:calc(var(--top) + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
@@ -127,6 +127,10 @@ progress{accent-color:#f1fcff;width:100%;height:9px;margin-top:12px}
 #scene{touch-action:none;-webkit-touch-callout:none}
 #stage{height:100dvh}
 body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+/* The installed iPhone app can report a viewport shorter than the actual screen. */
+html.phoneApp{height:var(--screen-height,100%);overflow:hidden;overscroll-behavior:none;background-position:center;background-size:cover;background-repeat:no-repeat}
+.phoneApp body{position:relative;height:100%;background:transparent}
+.phoneApp #stage{position:absolute;height:100%}
 footer{display:flex;pointer-events:none;justify-content:space-between;align-items:center;position:absolute;left:max(var(--inset),env(safe-area-inset-left));right:max(var(--inset),env(safe-area-inset-right));bottom:calc(var(--top) + env(safe-area-inset-bottom))}
 footer button,#offline{min-height:44px;gap:7px;text-shadow:0 1px 7px #051d5c88;font-size:13px;letter-spacing:.035em;opacity:.94}
 footer button{pointer-events:auto}
@@ -3140,10 +3144,12 @@ function seekTo(sec){
   else if(running)begin(position);
 }
 function resize(){
+  fitPhoneScreen();
   if(!track)return;
   const w=controls.clientWidth,h=controls.clientHeight;
   if(!w||!h)return;
   const d=Math.min(window.devicePixelRatio||1,coarse?2:2.5,Math.sqrt(6500000/(w*h)));
+  if(scene?.track===track&&scene.L.w===w&&scene.L.h===h&&scene.d===d)return;
   scene=new Scene(canvas,w,h,d,track);
   const {x,y,k,playY,ax,ay,aw,portrait}=scene.L;
   const seek=$('seek');
@@ -3230,7 +3236,18 @@ document.addEventListener('fullscreenchange',()=>{
   $('full').setAttribute('aria-label',$('full').title);
 });
 let resizeFrame;
-window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(resize)});
+function queueResize(){
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame=requestAnimationFrame(resize);
+}
+window.addEventListener('resize',queueResize);
+window.addEventListener('pageshow',queueResize);
+window.visualViewport?.addEventListener('resize',queueResize);
+window.addEventListener('orientationchange',()=>{
+  queueResize();
+  setTimeout(queueResize,350);
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueResize()});
 function openDialog(win){
   resumeAfterDialog=active;stopAudio();wake();win.showModal();
 }
@@ -3410,6 +3427,22 @@ const coarse=matchMedia('(pointer: coarse)').matches;
 const isApp=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const onWeb=['https:','http:'].includes(location.protocol);
 const iOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const phoneApp=isApp&&/iPhone|iPod/i.test(navigator.userAgent);
+function fitPhoneScreen(){
+  if(!phoneApp)return;
+  // iOS may keep screen dimensions in portrait order after the device rotates.
+  const shortSide=Math.min(screen.width,screen.height);
+  const longSide=Math.max(screen.width,screen.height);
+  if(!shortSide)return;
+  const landscape=Math.abs(innerWidth-longSide)<Math.abs(innerWidth-shortSide);
+  document.documentElement.style.setProperty('--screen-height',(landscape?shortSide:longSide)+'px');
+}
+if(phoneApp){
+  const root=document.documentElement;
+  root.classList.add('phoneApp');
+  root.style.backgroundImage='linear-gradient(#0713442b,#3a56be09 25%,#2236be08 54%,#02144735),url("'+art.background+'")';
+  fitPhoneScreen();
+}
 const allowLocal=onWeb&&!gift&&'indexedDB' in window;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let suppressCardClick=0;
