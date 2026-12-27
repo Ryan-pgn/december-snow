@@ -154,6 +154,36 @@ footer svg{width:18px;height:18px}
 #homeBox li{margin:10px 0;padding-left:4px}
 #homeDone{display:block;margin:20px 0 0 auto}
 #offline:not([hidden])~button{display:none}
+#importBox{width:min(434px,92vw);padding:24px;scrollbar-width:thin}
+#importBox.hoverFile{outline:2px dashed #e3f3ff;outline-offset:-7px}
+.importIntro{margin:15px 0 19px;color:#d6e8ff;line-height:1.65}
+.fileSource{display:flex;background:#f1f8ff;color:#123e7d;gap:10px;width:100%;padding:15px;border-radius:15px;font-size:16px;font-weight:650;margin-bottom:17px}
+.fileSource:hover{background:#dbeeff}
+#importBox details{border-bottom:1px solid #b6d5ff3d}
+#importBox summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:54px;list-style:none;font-weight:500;line-height:1.5}
+#importBox summary::-webkit-details-marker{display:none}
+#importBox summary:after{content:"";width:7px;height:7px;border-right:1.7px solid;border-bottom:1.7px solid;transform:rotate(45deg);margin:-4px 4px 0 auto;transition:transform .18s}
+#importBox details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+#importBox summary svg,#importMore svg{width:19px;height:19px;flex-shrink:0;stroke:#cee7ff}
+#importBox details p,#importBox ol{font-size:13px;color:#d5e7ff;line-height:1.7;margin:0 2px 12px}
+#importBox li+li{margin-top:7px}
+#importBox ol{padding-left:20px}
+#importBox strong{font-weight:700;color:#fff}
+#importBox .importPrivacy{margin-top:17px;line-height:1.55}
+#importMore{display:flex;gap:7px;min-height:39px;margin-left:auto}
+#importMore+.information{margin-top:4px}
+#incoming{margin:0 0 10px;min-height:72px;font-size:16px}
+#usePaste{display:flex;margin:0 0 15px auto;font-size:13px}
+#usePaste:disabled{cursor:auto}
+#importStatus{line-height:1.7;margin:13px 0 0;font-size:13px}
+#importStatus:empty{display:none}
+@media(max-width:420px){
+  #importBox{padding:18px 20px 21px;border-radius:24px}
+  #importBox .importIntro{margin:10px 0 15px;font-size:14px}
+  #importBox .close{margin-right:-8px}
+  #importBox summary{min-height:52px}
+  #importBox .fileSource{margin-bottom:10px}
+}
 @media(pointer:coarse){
   .circle{width:44px}
   .circle,.pill,.close,.foot button{height:44px}
@@ -187,6 +217,7 @@ footer svg{width:18px;height:18px}
   .hint{margin-top:7px}
 }
 @media(max-height:520px){
+  #importBox .dialogTitle{position:sticky;z-index:1;top:-24px;background:#163b75;margin:-24px -24px 12px;padding:12px 21px}
   footer{bottom:max(5px,env(safe-area-inset-bottom))}
   dialog{max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))}
   .hasLetter #readLetter{left:calc(50% - 63px)}
@@ -206,6 +237,9 @@ footer svg{width:18px;height:18px}
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
 <defs>
+<symbol id="cloudIcon" viewBox="0 0 24 24"><path d="M6 18.5a4.7 4.7 0 0 1-.7-9.3 6.7 6.7 0 0 1 13.2.6 4.5 4.5 0 0 1 .1 8.8M12 12.5v9m-3.4-3.3 3.4 3.3 3.4-3.3"/></symbol>
+<symbol id="filesIcon" viewBox="0 0 24 24"><path d="M2.5 18V6a2 2 0 0 1 2-2h5l2.5 2.5h7.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2ZM3 10h18"/></symbol>
+<symbol id="bubbles" viewBox="0 0 24 24"><path d="M14.8 8C14 5.7 11.7 4 8.6 4 5 4 2 6.5 2 9.5c0 1.6.9 3.1 2.3 4.2L4 16.5l3.3-1.6M22 14c0 1.5-.8 3-2.3 4l.5 2.6-3.2-1.4-1.1.1c-3.4 0-6.3-2.3-6.3-5.3s2.9-5.3 6.3-5.3S22 11 22 14Z"/></symbol>
 <symbol id="letterIcon" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3.4"/><path d="m3.5 6.2 7.2 6.1a2 2 0 0 0 2.6 0l7.2-6.1"/></symbol>
 <symbol id="addIcon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.8 12h8.4M12 7.8v8.4"/></symbol>
 <path id="arm" d="M16 16V1.5M11.6 5.3 16 9.7l4.4-4.4M13.3 2.8 16 5.5l2.7-2.7"/>
@@ -242,18 +276,48 @@ footer svg{width:18px;height:18px}
   <button class="glass pill" id="readLetter" hidden><svg><use href="#letterIcon"/></svg>有一封信给你</button>
   <button class="chrome glass pill" id="replay"><svg><use href="#again"/></svg>再听一次</button>
   <footer class="chrome editor">
-    <button id="getGift" title="打开本地礼物文件"><svg><use href="#gift"/></svg>打开礼物</button>
+    <button id="getGift" title="打开礼物，或从本机、网盘和微信导入文件"><svg><use href="#filesIcon"/></svg>导入文件 / 礼物</button>
     <button id="addHome" hidden><svg><use href="#addIcon"/></svg>添加到主屏幕</button>
     <span id="offline" hidden>可离线打开</span>
   </footer>
-  <input type="file" hidden id="giftFile" accept=".json,application/json">
   <button class="chrome" id="full" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
   <div id="notice" role="status"></div>
-  <div id="drop">松开以添加歌曲、封面或歌词</div>
+  <div id="drop">松开以导入礼物、歌曲、封面或歌词</div>
 </main>
+<dialog id="importBox" aria-labelledby="importTitle">
+  <div class="dialogTitle"><h1 id="importTitle">导入文件</h1><button class="close" aria-label="关闭导入"><svg><use href="#close"/></svg></button></div>
+  <p class="importIntro">可以选一份生日礼物，也可以一起选歌曲、封面和歌词。</p>
+  <button id="pickSource" class="fileSource"><svg><use href="#filesIcon"/></svg><span>从本机或网盘选择</span></button>
+  <input id="giftFile" type="file" multiple hidden>
+  <div id="phoneGuide">
+    <details id="weChatGuide">
+      <summary><svg><use href="#bubbles"/></svg>微信收到的文件怎么打开？</summary>
+      <ol>
+        <li>在微信里下载并打开文件，点右上角「…」，找「用其他应用打开」或「分享」。</li>
+        <li>在系统分享菜单选「存储到‘文件’」，将位置选为<strong>「我的 iPhone」</strong>，点「存储」。</li>
+        <li>回到这里，点上方按钮，在「浏览」里选择刚保存的文件。</li>
+      </ol>
+      <p>只使用手机本地空间，无需 iCloud。微信菜单会因文件类型和版本而异。</p>
+    </details>
+    <details id="driveGuide">
+      <summary><svg><use href="#cloudIcon"/></svg>找不到其他网盘？</summary>
+      <p>先安装并登录网盘 App。打开系统「文件」→「浏览」→「…」→「编辑」，启用网盘后点「完成」。再从上方按钮进入「浏览」，在「位置」里选网盘。</p>
+      <p>若没有列出该网盘，请在网盘 App 里将文件导出到「我的 iPhone」。</p>
+    </details>
+  </div>
+  <details id="pasteGuide">
+    <summary><svg><use href="#letterIcon"/></svg>粘贴图片、歌词或文件直链</summary>
+    <textarea id="incoming" rows="2" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="在这里长按粘贴"></textarea>
+    <p>图片会用作封面。链接需为可直接读取的 HTTPS 文件，登录页和提取码分享页请用上方的文件选择。</p>
+    <button class="solid" id="usePaste" disabled>导入内容</button>
+  </details>
+  <p id="importStatus" role="status" aria-live="polite"></p>
+  <p class="hint importPrivacy">文件保存在设备上，网页无法翻阅微信聊天记录。</p>
+</dialog>
 <dialog id="setup" aria-labelledby="setupTitle">
   <div class="dialogTitle"><h1 id="setupTitle">选择歌曲</h1><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
   <button class="fileLine" id="audioPick"><svg><use href="#music"/></svg><span id="fileName"></span><strong>更换歌曲</strong></button>
+  <button id="importMore" class="link"><svg><use href="#cloudIcon"/></svg>从网盘或微信导入</button>
   <div class="information">
     <button id="coverPick"><img id="preview" alt=""><span>更换封面</span></button>
     <div class="labels"><label>歌名<input id="name" type="text" maxlength="160" autocomplete="off" placeholder="填写歌名"></label>
@@ -274,7 +338,7 @@ footer svg{width:18px;height:18px}
 <dialog id="output" aria-labelledby="exportTitle">
   <div class="dialogTitle"><h1 id="exportTitle">送给朋友</h1><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
   <div id="choices">
-    <button id="package" class="option"><svg><use href="#gift"/></svg><span><b>保存手机礼物</b><small>把歌曲、歌词和信放进一个文件，发给朋友后用「打开礼物」导入。</small></span><svg><use href="#save"/></svg></button>
+    <button id="package" class="option"><svg><use href="#gift"/></svg><span><b>保存手机礼物</b><small>把文件发给朋友，对方可通过「导入文件 / 礼物」打开。</small></span><svg><use href="#save"/></svg></button>
     <button id="video" class="option"><svg><use href="#film"/></svg><span><b>导出 MP4 视频</b><small>1080p 横屏，包含整首歌和片尾祝福</small></span><svg><use href="#save"/></svg></button>
     <button id="webpage" class="option"><svg><use href="#gift"/></svg><span><b>保存为礼物网页</b><small>一个离线 HTML 文件，打开后点击播放</small></span><svg><use href="#save"/></svg></button>
   </div>
@@ -3288,16 +3352,9 @@ async function addFiles(files){
   if(!draft)return;
   const original=draft;
   const copy={...draft,title:$('name').value,artist:$('artist').value,lyrics:$('words').value,note:$('note').value};
-  const all=Array.from(files);
-  const sound=all.find(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|aac|wav|flac|ogg|opus|webm|mp4)$/i.test(f.name));
-  const cover=all.find(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|avif|gif)$/i.test(f.name));
-  const lyric=all.find(f=>/\.(lrc|txt)$/i.test(f.name));
-  if(!sound&&!cover&&!lyric){$('formError').textContent='请选择音频、图片或 LRC / TXT 歌词。';return}
   lockForm(true);
   try{
-    if(sound)await readSong(sound,copy);
-    if(cover)copy.image=await loadCover(cover);
-    if(lyric)copy.lyrics=await readText(lyric);
+    await readSelection(files,copy);
     if(original===draft){Object.assign(draft,copy);syncFields()}
   }catch(e){if(original===draft)$('formError').textContent=e.message}
   finally{if(original===draft)lockForm(false)}
@@ -3322,18 +3379,6 @@ $('apply').onclick=async()=>{
   }catch(e){$('formError').textContent=e.message}
   finally{if(draft===info)lockForm(false)}
 };
-if(!gift){
-  window.addEventListener('dragover',e=>{
-    if(!e.dataTransfer?.types.includes('Files'))return;
-    e.preventDefault();if(!output.open&&!setup.open)$('drop').classList.add('on');
-  });
-  window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('on')});
-  window.addEventListener('drop',e=>{
-    e.preventDefault();$('drop').classList.remove('on');
-    if(e.dataTransfer.files[0]?.name.toLowerCase().endsWith('.json')&&!document.querySelector('dialog[open]'))openPackage(e.dataTransfer.files[0]);
-    else if(!output.open)addFiles(e.dataTransfer.files);
-  });
-}
 async function init(){
   $('play').disabled=true;$('replay').tabIndex=-1;
   $('nextBtn').disabled=$('back').disabled=$('getGift').disabled=$('choose').disabled=true;
@@ -3516,9 +3561,12 @@ function packageFile(){
 }
 $('package').onclick=async()=>{
   const file=packageFile();
-  if(iOS&&navigator.canShare?.({files:[file]})){
-    try{await navigator.share({files:[file],title:'十二月的雪'});output.close();return}
-    catch(e){if(e.name==='AbortError')return}
+  if(iOS&&navigator.canShare){
+    const shareable=navigator.canShare({files:[file]})?file:new File([file],file.name+'.txt',{type:'text/plain'});
+    if(navigator.canShare({files:[shareable]})){
+      try{await navigator.share({files:[shareable],title:'十二月的雪'});output.close();return}
+      catch(e){if(e.name==='AbortError')return}
+    }
   }
   download(file,file.name);output.close();
 };
@@ -3531,29 +3579,207 @@ function parsePackage(data){
   return {title,artist:read('artist',160),lyrics:read('lyrics',400000),note:read('note',1000),image:read('image',6000000),
     sound:data.sound,fileName:title,duration:Number(data.duration)||undefined};
 }
-async function openPackage(file){
-  if(!file||gift||importing||busy)return;
-  const wasPlaying=active;
-  stopAudio();importing=true;
-  $('getGift').disabled=$('choose').disabled=$('play').disabled=true;
-  notice('正在打开礼物…');
-  try{
-    const info=parsePackage(JSON.parse(await file.text()));
-    const decoded=await decodeTrack(info);
-    install(info,decoded);notice('礼物已打开，点播放听歌吧。');
-    await rememberSong(info);
-  }catch{
-    notice('无法打开这个文件，请选择从「保存手机礼物」导出的 JSON 文件。');
-    if(wasPlaying)begin(position);
-  }finally{importing=false;$('getGift').disabled=$('choose').disabled=$('play').disabled=false}
-}
-$('getGift').onclick=()=>$('giftFile').click();
-$('giftFile').onchange=e=>{const file=e.target.files[0];e.target.value='';openPackage(file)};
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&coarse&&active)stopAudio();
   if(!document.hidden)wake();
 });
 
+
+// The system picker asks the user for the actual files. It does not need account access.
+const imports=$('importBox'),incoming=$('incoming'),result=$('importStatus');
+let transfer=null, resumeImport=false;
+const importHint='请选择手机礼物、音频、封面或 LRC / TXT 歌词。';
+const directHint='无法直接读取。请先在微信或网盘里把文件存到「我的 iPhone」，再从上方选择。';
+function showImport(){
+  if(gift||busy||importing||imports.open||output.open||$('letterBox').open||$('homeBox').open)return;
+  resumeImport=active;
+  stopAudio();wake();
+  result.textContent='';incoming.value='';$('usePaste').disabled=true;$('usePaste').textContent='导入内容';
+  for(const d of imports.querySelectorAll('details'))d.open=false;
+  imports.showModal();imports.scrollTop=0;
+}
+function hideImport(){
+  if(!imports.open)return;
+  if(transfer){transfer.abort();transfer=null}
+  $('pickSource').disabled=false;$('giftFile').disabled=false;incoming.disabled=false;
+  result.textContent='';incoming.value='';
+  imports.close();
+  if(resumeImport&&!setup.open)begin(position);else wake();
+  resumeImport=false;
+}
+function message(text,error=false){
+  result.textContent=text;
+  result.classList.toggle('error',error);
+  if(text)result.scrollIntoView({block:'nearest'});
+}
+function isTextLink(value){return /^https?:\/\//i.test(value)}
+function cleanName(name){
+  return name.replace(/[\u200b-\u200f\ufeff]/g,'').trim().replace(/(\.\w{2,5})\s*[(（]\d+[)）]$/,'$1');
+}
+async function identify(file){
+  if(!file.size)throw new Error('文件为空，请先在微信或网盘中下载完整文件。');
+  const name=cleanName(file.name||''),type=file.type.toLowerCase().split(';')[0];
+  const bytes=new Uint8Array(await file.slice(0,512).arrayBuffer());
+  const sig=Array.from(bytes.slice(0,24),v=>String.fromCharCode(v)).join('');
+  const head=new TextDecoder().decode(bytes).trimStart();
+  if(type==='text/html'||/^<(!doctype\s+html|html|head|body|script)\b/i.test(head))throw new Error(directHint);
+  if(/^\{/.test(head)&&(/"format"\s*:\s*"december-snow\//.test(head)||/\.(json|txt)(\.txt)?$/i.test(name)||type==='application/json'||!type||type==='application/octet-stream'))return 'package';
+  if(/\.json(?:\.txt)?$/i.test(name)||type==='application/json')return 'package';
+  if(/^ID3|^fLaC|^OggS|^RIFF....WAVE/.test(sig)||(bytes[0]===255&&(bytes[1]&224)===224&&bytes[1]!==254))return 'sound';
+  if(/^GIF8|^\x89PNG|^\xff\xd8\xff|^RIFF....WEBP/.test(sig)||/ftyp(?:avif|heic|mif1|heix)/.test(sig))return 'cover';
+  if(/ftyp/.test(sig)||type.startsWith('audio/')||/\.(mp3|aac|m4a|wav|wave|mp4|webm|flac|ogg|opus|aif|aiff|caf)$/i.test(name))return 'sound';
+  if(type.startsWith('image/')||/\.(png|jpe?g|heic|heif|avif|gif|webp)$/i.test(name))return 'cover';
+  if(/\.(lrc|txt)$/i.test(name)||type==='text/plain'||/^\[\d+:\d+/.test(head))return 'lyric';
+  throw new Error(importHint);
+}
+async function groupFiles(files){
+  const group={};
+  for(const f of files){
+    const kind=await identify(f);
+    if(group[kind])throw new Error('每次请选择一首歌曲、一张封面和一份歌词，同类文件只能选一个。');
+    group[kind]=f;
+  }
+  if(group.package&&files.length>1)throw new Error('请先单独打开礼物文件，再添加封面或歌词。');
+  return group;
+}
+async function fillSelection({sound,cover,lyric},copy){
+  if(sound){
+    await readSong(sound,copy);
+    // Some document providers label MP3 or M4A files as generic documents.
+    if(!/^data:audio\//i.test(copy.sound)){
+      const ext=sound.name.split('.').pop().toLowerCase();
+      const mime=({wav:'wav',m4a:'mp4',mp4:'mp4',mp3:'mpeg',aac:'aac',flac:'flac',ogg:'ogg',opus:'ogg',webm:'webm'})[ext]||'mpeg';
+      copy.sound=copy.sound.replace(/^data:[^,]*,/,'data:audio/'+mime+';base64,');
+    }
+  }
+  if(cover)copy.image=await loadCover(cover);
+  if(lyric){
+    if(lyric.size>4*1024*1024)throw new Error('这份歌词太大，请检查是否选错了文件。');
+    copy.lyrics=await readText(lyric);
+  }
+}
+async function parseGiftFile(file){
+  try{return parsePackage(JSON.parse((await file.text()).trim()))}
+  catch{throw new Error('无法识别这份礼物。请选择「保存手机礼物」导出的完整文件。')}
+}
+async function readSelection(files,copy){
+  const group=await groupFiles(Array.from(files));
+  if(group.package)Object.assign(copy,await parseGiftFile(group.package));
+  else await fillSelection(group,copy);
+}
+async function receiveFiles(list){
+  if(gift||busy||importing||transfer||!list.length)return;
+  const files=Array.from(list);
+  if(!imports.open)showImport();
+  if(!imports.open)return;
+  const job=transfer=new AbortController();
+  $('pickSource').disabled=$('giftFile').disabled=$('usePaste').disabled=incoming.disabled=true;
+  message('正在读取文件…');
+  try{
+    const inputs=typeof files[0]==='string'?[await remoteFile(files[0],job.signal)]:files;
+    const group=await groupFiles(inputs);
+    if(job.signal.aborted)return;
+    if(group.package){
+      const info=await parseGiftFile(group.package);
+      const decoded=await decodeTrack(info);
+      if(job.signal.aborted)return;
+      resumeImport=false;resumeAfterDialog=false;
+      hideImport();
+      if(setup.open)setup.close();
+      install(info,decoded);notice('礼物已打开，点播放听歌吧。');
+      await rememberSong(info);
+    }else{
+      const info=setup.open?{...draft,title:$('name').value,artist:$('artist').value,lyrics:$('words').value,note:$('note').value}:{...trackData};
+      await fillSelection(group,info);
+      if(job.signal.aborted)return;
+      const wasPlaying=resumeImport;
+      resumeImport=false;hideImport();
+      if(!setup.open){edit();resumeAfterDialog=wasPlaying}
+      draft=info;syncFields();setup.scrollTop=0;
+    }
+  }catch(e){
+    if(!job.signal.aborted){
+      const detail=e.name==='Error'?e.message:'未能读取文件。请先下载到「我的 iPhone」，再试一次。';
+      message(detail,true);
+    }
+  }finally{
+    if(transfer===job){
+      transfer=null;
+      $('pickSource').disabled=$('giftFile').disabled=incoming.disabled=false;
+      $('usePaste').disabled=!incoming.value.trim();
+    }
+  }
+}
+async function remoteFile(value,signal){
+  let url;
+  try{url=new URL(value)}catch{throw new Error('请输入完整的 HTTPS 文件直链。')}
+  if(url.protocol!=='https:'||url.username||url.password||/\s/.test(value))throw new Error('请输入一个完整的 HTTPS 文件直链。');
+  const request=new AbortController();
+  const timer=setTimeout(()=>request.abort(),90000);
+  signal.addEventListener('abort',()=>request.abort(),{once:true});
+  try{
+    const response=await fetch(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:request.signal});
+    const mime=(response.headers.get('content-type')||'').split(';')[0].trim();
+    if(!response.ok||mime==='text/html')throw new Error();
+    const file=await response.blob();
+    let name=url.pathname.split('/').pop()||'文件';
+    try{name=decodeURIComponent(name)}catch{}
+    return new File([file],name,{type:mime});
+  }catch{throw new Error(directHint)}
+  finally{clearTimeout(timer)}
+}
+function importPasted(){
+  const text=incoming.value.trim();
+  if(!text)return;
+  if(isTextLink(text)){receiveFiles([text]);return}
+  if(/https?:\/\//i.test(text)){message('这看起来是分享消息。请在微信或网盘里打开它，再存到「我的 iPhone」。',true);return}
+  const asPackage=text.startsWith('{');
+  receiveFiles([new File([text],asPackage?'礼物.json':'寄语.txt',{type:asPackage?'application/json':'text/plain'})]);
+}
+if(!gift){
+  $('getGift').onclick=$('importMore').onclick=showImport;
+  imports.querySelector('.close').onclick=hideImport;
+  imports.oncancel=e=>{e.preventDefault();hideImport()};
+  imports.onclick=e=>{
+    const r=imports.getBoundingClientRect();
+    if(e.target===imports&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))hideImport();
+  };
+  $('pickSource').onclick=()=>$('giftFile').click();
+  $('giftFile').onchange=e=>{const files=[...e.target.files];e.target.value='';receiveFiles(files)};
+  for(const item of imports.querySelectorAll('details')){
+    item.ontoggle=()=>{
+      if(!item.open)return;
+      for(const other of imports.querySelectorAll('details'))if(other!==item)other.open=false;
+      requestAnimationFrame(()=>item.scrollIntoView({block:'nearest'}));
+    };
+  }
+  incoming.oninput=()=>{
+    const v=incoming.value.trim();
+    $('usePaste').disabled=!v;
+    $('usePaste').textContent=!v?'导入内容':isTextLink(v)?'读取文件直链':v.startsWith('{')?'打开礼物':'用作歌词或寄语';
+    message('');
+  };
+  $('usePaste').onclick=importPasted;
+  document.addEventListener('paste',e=>{
+    if(!e.clipboardData?.files.length)return;
+    if(e.target!==incoming&&e.target.matches?.('textarea,input'))return;
+    if(document.querySelector('dialog[open]')&&!setup.open&&!imports.open)return;
+    e.preventDefault();receiveFiles(e.clipboardData.files);
+  });
+  window.addEventListener('dragover',e=>{
+    if(!e.dataTransfer?.types.includes('Files'))return;
+    e.preventDefault();
+    if(!document.querySelector('dialog[open]'))$('drop').classList.add('on');
+    if(imports.open)imports.classList.add('hoverFile');
+  });
+  window.addEventListener('dragleave',e=>{
+    if(!e.relatedTarget){$('drop').classList.remove('on');imports.classList.remove('hoverFile')}
+  });
+  window.addEventListener('drop',e=>{
+    e.preventDefault();$('drop').classList.remove('on');imports.classList.remove('hoverFile');
+    if(!document.querySelector('dialog[open]')||setup.open||imports.open)receiveFiles(e.dataTransfer.files);
+  });
+}
 
 function download(blob,filename){
   const url=URL.createObjectURL(blob);
